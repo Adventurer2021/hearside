@@ -61,4 +61,23 @@ if [ "${CAPTION_KEEP_AUDIO:-1}" = "0" ]; then
     log "audio deleted (CAPTION_KEEP_AUDIO=0)"
 fi
 log "done: $(basename "$OUT")"
-notify "Speaker-labeled transcript ready" "$OUT"
+# Let the next queued call start now; the notice below can wait a long time for a click.
+flock -u 9; exec 9>&-
+
+# Clicking the notice (or "Open transcript") opens the file; "Open folder" shows it in the
+# file manager. Gives up waiting after 12 hours. Older notify-send without buttons: plain notice.
+ACTION=$(timeout 12h notify-send -a HearSide -i dictation-listening \
+    -A default="Open transcript" -A open="Open transcript" -A folder="Open folder" \
+    "Speaker-labeled transcript ready" "$OUT" 2>/dev/null)
+case $? in
+    0) ;;
+    124) exit 0 ;;
+    *) notify "Speaker-labeled transcript ready" "$OUT"; exit 0 ;;
+esac
+case "$ACTION" in
+    default|open) xdg-open "$OUT" >/dev/null 2>&1 & ;;
+    folder)
+        if command -v dolphin >/dev/null; then dolphin --select "$OUT" >/dev/null 2>&1 &
+        else xdg-open "$(dirname "$OUT")" >/dev/null 2>&1 &
+        fi ;;
+esac

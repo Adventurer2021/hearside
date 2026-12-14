@@ -99,11 +99,11 @@ The bar never takes keyboard focus, so clicking it leaves your cursor in the tex
 2. A black caption window appears and stays on top of other windows, without ever taking your keyboard focus, so keep typing as normal.
 3. **Move and resize** it like any window; it remembers where you put it. **A− / A+** change the text size. Scroll up to re-read earlier captions.
 4. **⏸ Pause** stops listening without closing the window (nothing is heard or saved while paused); **▶ Resume** carries on in the same transcript, which notes the gap as `[paused 10:42:05 – 10:55:31]`. The tray icon's right-click menu pauses and resumes too.
-5. Stop with the red **■ Stop** button, by closing the window, with **Meta+Shift+H**, or by clicking the tray icon. A notification shows where the transcript was saved.
+5. Stop with the red **■ Stop** button, by closing the window, with **Meta+Shift+H**, or by clicking the tray icon. A small window asks what to call the transcript, for example `John Doe`; it is saved as `John Doe 2026-10-09.txt` (the date is always added, and a second call with that name the same day gets ` (2)`). **Cancel** keeps the date-and-time name. A notification then shows where it was saved.
 
 **What captions hear:** your microphone **plus** whatever your computer plays (Zoom, Webex, a browser…). If you use speakers rather than headphones, that's fine: an echo canceller removes the speaker sound from your mic, so call audio isn't captured twice. For a **phone call**, put the phone on speaker next to your microphone.
 
-**Speaker labels:** a few minutes after you stop (about 15 minutes per hour of audio on a fast computer, longer on slow ones), a notification says the `-speakers.txt` file is ready in `~/Transcripts/`. Rename "Speaker 1", "Speaker 2"… with Find & Replace (Kate: **Ctrl+R**).
+**Speaker labels:** a few minutes after you stop (about 15 minutes per hour of audio on a fast computer, longer on slow ones), a notification says the `-speakers.txt` file is ready in `~/Transcripts/`. Click it (or **Open transcript**) to open the file in your text editor, or **Open folder** to see it in the file manager. Rename "Speaker 1", "Speaker 2"… with Find & Replace (Kate: **Ctrl+R**).
 
 **Through a remote desktop (RustDesk and similar):** remote-desktop tools don't pass your microphone across. Open the dictation bar on **your own** computer, click into the remote window, and click the bar's 🎤; the words are typed on your computer and the remote-desktop tool forwards the keystrokes. Typing through a RustDesk session also pauses dictation running on the remote computer.
 

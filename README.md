@@ -32,10 +32,12 @@ The dictation bar and the caption window never take keyboard focus, so clicking 
 **Transcripts** (each user's own, private to their account):
 
 ```
-~/Transcripts/2026-10-09_15-16-43.txt            live captions, timestamped at each pause
-~/Transcripts/2026-10-09_15-16-43.wav            the recording (left: your mic, right: computer audio)
-~/Transcripts/2026-10-09_15-16-43-speakers.txt   [15:17:09] Speaker 2: Hello there, how are you?
+~/Transcripts/John Doe 2026-10-09.txt            live captions, timestamped at each pause
+~/Transcripts/John Doe 2026-10-09.wav            the recording (left: your mic, right: computer audio)
+~/Transcripts/John Doe 2026-10-09-speakers.txt   [15:17:09] Speaker 2: Hello there, how are you?
 ```
+
+When you stop captions, HearSide asks what to call the transcript (for example who the call was with); the date is always added, and a second call with the same name that day becomes `John Doe 2026-10-09 (2)`. Cancel, or leave the name blank, to keep the date-and-time name (`2026-10-09_15-16-43`).
 
 Speakers are numbered in the order they first speak. Rename them with your editor's Find & Replace (in Kate, Ctrl+R).
 

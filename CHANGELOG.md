@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-13)
+
+- **Name your transcripts:** when you stop live captions, a small window asks what to call the transcript (for example who the call was with). `John Doe` saves it as `John Doe 2026-12-13.txt`, with the recording as `John Doe 2026-12-13.wav` and the speaker-labeled copy as `John Doe 2026-12-13-speakers.txt`. The date the call started is always added; a second call with the same name that day gets ` (2)`, so nothing is overwritten. A `/` or other character a file name can't hold becomes `-`. **Cancel** or a blank name keeps the date-and-time name as before. Transcripts stay in `~/Transcripts/`.
+- **Open the speaker-labeled transcript from its notification:** click the notification (or **Open transcript**) to open the file in your text editor, or **Open folder** to show it in the file manager. On systems whose `notify-send` has no buttons, the plain notification appears as before.
+- The next call's speaker labels no longer wait for the previous notification to be closed.
+- **Upgrading from 1.2.x:** download **hearside-1.3.0.tar.gz**, unpack it and run `sudo ./install.sh` (settings, models and transcripts are kept). Stop captions first if they are running.
+
 ## 1.2.2 (2026-11-07)
 
 - **The installer asks before adding system packages.** It checks which of the packages HearSide needs are already installed, lists only the missing ones and asks "Install them now? [Y/n]". Answering no stops before anything is changed. `--yes` skips the question. ydotool is downloaded only if the verified copy isn't already in `/usr/local/bin`.

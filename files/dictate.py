@@ -34,9 +34,9 @@ import warnings
 import evdev
 import numpy as np
 import torch
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QIcon
-from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit, QMenu, QSystemTrayIcon
 
 # Machine settings come from <APP_DIR>/hearside.env, per-user overrides from
 # ~/.config/voice-dictation.env, both via dictate.sh.
@@ -392,6 +392,62 @@ def start_speaker_labels(audio: str, transcript: str) -> None:
         log("speaker labelling started in the background")
     except OSError as exc:
         log(f"could not start speaker labelling: {exc!r}")
+
+
+def safe_file_name(text: str) -> str:
+    """Makes typed text usable as a Linux file name: '/' and control characters become '-',
+    leading dots and dashes are dropped (no hidden files or option-like names), and it is kept well under the 255-byte limit."""
+    cleaned = "".join("-" if c == "/" or ord(c) < 32 or ord(c) == 127 else c for c in text)
+    cleaned = " ".join(cleaned.split()).lstrip(".- ").strip()
+    while len(cleaned.encode()) > 180:
+        cleaned = cleaned[:-1].rstrip()
+    return cleaned
+
+
+def name_transcript(transcript: str, audio: "str | None") -> "tuple[str, str | None]":
+    """Asks what to call the saved transcript and renames it (and its recording) to
+    '<name> <date>.txt', adding ' (2)', ' (3)'... if that name is taken. Cancel or a blank
+    name keeps the date-and-time name. The speaker-labelled copy follows the new name."""
+    folder = os.path.dirname(transcript)
+    old_stem = os.path.basename(transcript)[:-len(".txt")]
+    date = old_stem[:10]  # the stem starts with the call's start date, YYYY-MM-DD
+    dialog = QInputDialog()
+    dialog.setWindowTitle("HearSide – Name this transcript")
+    dialog.setLabelText(f"Who was this call with? (the date {date} is added)\n"
+                        "Cancel keeps the name " + old_stem)
+    dialog.setTextEchoMode(QLineEdit.Normal)
+    dialog.setWindowFlag(Qt.WindowStaysOnTopHint, True)
+    dialog.resize(460, dialog.sizeHint().height())
+    dialog.show()
+    dialog.raise_()
+    dialog.activateWindow()
+    if dialog.exec() != QInputDialog.Accepted:
+        log("transcript name: cancelled, kept " + old_stem)
+        return transcript, audio
+    name = safe_file_name(dialog.textValue())
+    if not name:
+        log("transcript name: blank, kept " + old_stem)
+        return transcript, audio
+    base = f"{name} {date}"
+    for n in range(1, 1000):
+        stem = os.path.join(folder, base if n == 1 else f"{base} ({n})")
+        taken = [stem + ext for ext in (".txt", ".wav", "-speakers.txt") if os.path.lexists(stem + ext)]
+        if not taken:
+            break
+    else:
+        log("transcript name: no free name for " + base)
+        return transcript, audio
+    try:
+        os.rename(transcript, stem + ".txt")
+        if audio and os.path.exists(audio):
+            os.rename(audio, stem + ".wav")
+            audio = stem + ".wav"
+    except OSError as exc:
+        log(f"transcript name: rename failed: {exc!r}")
+        notify_error(f"Could not rename the transcript ({exc.strerror}); it is saved as {transcript}")
+        return (stem + ".txt" if os.path.exists(stem + ".txt") else transcript), audio
+    log(f"transcript name: {old_stem} -> {os.path.basename(stem)}")
+    return stem + ".txt", audio
 
 
 def stop_indicator(proc: "subprocess.Popen | None") -> None:
@@ -1056,6 +1112,7 @@ def main_captions() -> None:
                 notify_status("Captions stopped (nothing was heard, no transcript saved)", notice_id, 8000)
             else:
                 transcript, audio = saved
+                transcript, audio = name_transcript(transcript, audio)
                 message = f"Captions stopped. Transcript saved:\n{transcript}"
                 if SPEAKER_LABELS and audio:
                     start_speaker_labels(audio, transcript)
